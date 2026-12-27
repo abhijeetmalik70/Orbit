@@ -26,7 +26,8 @@ class ToolRegistry:
                  'parameters': tool.parameters, 'permission': tool.permission}
                 for tool in self.list_tools()]
 
-    def execute(self, name, db, arguments):
+    def validate(self, name, arguments):
+        """Validate without invoking a tool or requiring a database."""
         tool = self.get(name)
         if tool is None:
             return ToolResult(ok=False, error='Unknown tool.', errors=[ErrorDetail(code='unknown_tool', message='Unknown tool.')])
@@ -36,8 +37,15 @@ class ToolRegistry:
             details = [ErrorDetail(code=e['type'], location=list(e['loc']), message=e['msg'])
                        for e in error.errors(include_url=False, include_context=False, include_input=False)]
             return ToolResult(ok=False, error='Invalid tool arguments.', errors=details)
+        return ToolResult(ok=True, data=validated.model_dump(exclude_unset=True))
+
+    def execute(self, name, db, arguments):
+        validation = self.validate(name, arguments)
+        if not validation.ok:
+            return validation
+        tool = self.get(name)
         try:
-            return ToolResult(ok=True, data=tool.execute(db, **validated.model_dump(exclude_unset=True)))
+            return ToolResult(ok=True, data=tool.execute(db, **validation.data))
         except (TypeError, ValueError, ArithmeticError) as error:
             return ToolResult(ok=False, error=str(error), errors=[ErrorDetail(code='execution_error', message=str(error))])
         except Exception:

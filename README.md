@@ -9,7 +9,7 @@ Orbit combines chat, a persistent memory, a task list and searchable notes in a 
 3. Run `python3 app.py`. The app opens at http://127.0.0.1:8765/ in your default browser. If the tab doesn't appear, enter that address manually.
 4. Keep that terminal open while using Orbit. Press Control+C to stop the server. Use the same command to restart.
 
-No pip install, API key, database service or Node.js runtime is needed. If port 8765 is already occupied, use `ORBIT_PORT=8877 python3 app.py`.
+The existing app requires no pip install, API key, database service or Node.js runtime. To use or test the experimental Phase 2 tool layer, install its dependency with `python3 -m pip install -r requirements.txt`. If port 8765 is already occupied, use `ORBIT_PORT=8877 python3 app.py`.
 
 ## Try a two-minute workflow
 
@@ -42,7 +42,7 @@ If you see only Local commands, check `ollama list` in Terminal and make sure Ol
 - `app.py` serves a browser interface and a JSON API on the loopback address. SQLite creates the tables on launch.
 - `assistant.py` handles explicit English commands first, so basic actions work offline. For other questions it sends selected saved context and recent conversation to the chosen local Ollama endpoint. Retrieval ranks items by shared words, giving memories priority on ties. The model sees only a subset of your data.
 - `ui/app.js` handles views and forms. The background illustration is drawn by `ui/orb.js`.
-- `python3 -m unittest -v` runs the automated tests in disposable databases. Model tests use simulated responses.
+- `python3 -m unittest -v` runs the automated tests in disposable databases after installing `requirements.txt`. Model tests use simulated responses.
 
 ## Data and limits
 

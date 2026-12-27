@@ -20,6 +20,14 @@ A tool has a name, description, JSON-schema-style input description, permission 
 
 Tools available now: task create/get/update/delete/complete; memory save/retrieve/search/delete; note create/get/search/update/delete; calculator, current datetime and date difference. Dates passed to these tools are ISO dates; relative-date interpretation is future work. Planning tools need model-generated content and proposal review, so they are deferred until the model and approval milestones rather than presenting fixed templates as personalized plans. Bulk deletion is not provided.
 
-Basic validation covers required/unknown arguments and simple types; Phase 2.2 will strengthen schema validation. Model capability verification, tool calling, retries, loops, approval, activity UI and evaluation are not implemented or measured yet. No database migration or frontend change was made.
+### Phase 2.2: structured schemas and validation
 
-Verify with `python3 -m unittest -v`; tests use disposable or in-memory databases, not personal data. Continue only on request with Phase 2.2.
+- `tools/schemas.py` contains strict Pydantic v2 input models reused across all registered tools. They reject extra fields and coercion, bound strings and IDs, and validate ISO dates including real calendar dates. Task priority is not supported by the existing data model, so any `priority` field is rejected as unexpected.
+- `tools/base.py` holds Pydantic output and error models. Each error has a machine-readable `code`, `location` and `message`; inputs are not included in error details.
+- `tools/registry.py` validates centrally before invoking a tool and exposes generated JSON schemas with `json_schemas()`. `model_dump(exclude_unset=True)` preserves existing callable defaults, including keeping a task's due date when an update omits it. Tool-level checks remain as defense in depth for direct calls.
+- `requirements.txt` declares Pydantic v2 for the experimental tool layer and its tests. The existing app still starts without importing that layer.
+- `tests/test_validation.py` checks strict validation, error details, no execution or database modification on invalid inputs, and schema generation. Tests use in-memory SQLite.
+
+JSON schemas describe date formats and patterns but cannot express every backend check, including real-calendar validity for the optional empty-or-date field. Always validate on the backend, even if a model uses the schema. Permission metadata is still not enforced. Model capability verification, tool calling, retries, loops, approval, activity UI and evaluation are not implemented or measured yet. No database migration or frontend change was made.
+
+Verify with `python3 -m unittest -v`; tests use disposable or in-memory databases, not personal data. Continue only on request with Phase 2.3.
